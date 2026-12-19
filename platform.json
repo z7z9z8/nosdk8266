@@ -1,0 +1,28 @@
+{
+  "name": "nosdk8266",
+  "title": "NoSDK ESP8266",
+  "description": "Bare-metal ESP8266 and ESP8285 applications using the on-chip ROM and RAM.",
+  "version": "0.1.0",
+  "homepage": "https://github.com/cnlohr/nosdk8266",
+  "engines": {
+    "platformio": "^6.0.0"
+  },
+  "frameworks": {
+    "nosdk8266": {
+      "title": "nosdk8266",
+      "script": "$NOSDK8266_DIR/builder/frameworks/nosdk8266.py"
+    }
+  },
+  "packages": {
+    "toolchain-xtensa": {
+      "type": "toolchain",
+      "owner": "platformio",
+      "version": "~2.100300.220621"
+    },
+    "tool-esptoolpy": {
+      "type": "uploader",
+      "owner": "platformio",
+      "version": "~1.30000.0"
+    }
+  }
+}

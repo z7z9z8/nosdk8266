@@ -1,0 +1,21 @@
+{
+  "name": "NodeMCU 1.0 (ESP-12E)",
+  "vendor": "NodeMCU",
+  "url": "https://github.com/cnlohr/nosdk8266",
+  "frameworks": [
+    "nosdk8266"
+  ],
+  "build": {
+    "mcu": "esp8266",
+    "f_cpu": "80000000L",
+    "f_flash": "40000000L",
+    "flash_mode": "dio"
+  },
+  "upload": {
+    "maximum_ram_size": 81920,
+    "maximum_size": 4194304,
+    "protocol": "esptool",
+    "require_upload_port": true,
+    "speed": 115200
+  }
+}

@@ -1,0 +1,8 @@
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+image.elf
+image.elf.bin
+image.lst
+image.map

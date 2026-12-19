@@ -26,6 +26,35 @@ Interestingly, you might notice that the way this works is with a 1040 MHz high 
 
 You can see some examples here: https://github.com/cnlohr/nosdk8266_example
 
+## PlatformIO
+
+Open this directory with PlatformIO Core 6.x and run `pio run`. The default
+environment builds the existing GPIO2 and UART demo for a 4 MB NodeMCU
+with a 26 MHz crystal. Select another environment with `-e d1_mini`,
+`-e esp01_1m` or `-e esp8285`. Inspect the ROM image with
+`pio run -e nodemcuv2 -t image_info`. To replace the firmware on a connected
+board, use `pio run -e nodemcuv2 -t upload`, then `pio device monitor` at 115200.
+
+Try `pio run -e blink`, `-e uart_echo`, `-e button`, `-e pwm_fade`,
+`-e timers` or `-e i2c_scan` for the [six bare-metal examples](examples/README.md).
+Each example also has its own PlatformIO project inside the checkout.
+
+The repository also serves as a local development platform. For a separate
+project next to this checkout, put your application in `src/main.c`, call
+`nosdk8266_init()` at the start of `main()`, and use this `platformio.ini`.
+
+```ini
+[env:bare]
+platform = symlink://../nosdk8266
+board = nodemcuv2
+framework = nosdk8266
+monitor_speed = 115200
+```
+
+The framework is bundled with this platform. Use a separate environment
+for the stock `espressif8266` platform and Arduino. See the
+[Chinese setup and verification guide](PlatformIO.zh-CN.md) for details.
+
 # Prerequisites and Building
 
 You'll need the xtensa compiler and a copy of esputil

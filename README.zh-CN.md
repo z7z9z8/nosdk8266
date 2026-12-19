@@ -1,6 +1,6 @@
 # nosdk8266
 
-[English](README.md) · **简体中文** · [PlatformIO 使用指南](PlatformIO.zh-CN.md) · [示例与接线图](examples/README.md) · [上游项目](https://github.com/cnlohr/nosdk8266)
+[English](README.md) · **简体中文** · [PlatformIO 使用指南](PlatformIO.zh-CN.md) · [底层原理手册](docs/README.md) · [示例与接线图](examples/README.md) · [上游项目](https://github.com/cnlohr/nosdk8266)
 
 nosdk8266 让你用 C 语言在 ESP8266 或 ESP8285 上编写裸机程序。程序从 `main()` 启动，直接访问 GPIO 等外设，也可以调用芯片 ROM 中的串口输出、中断处理等函数。适合不需要 Wi-Fi 的项目。
 

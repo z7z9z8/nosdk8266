@@ -1,6 +1,6 @@
 # nosdk8266
 
-**English** · [简体中文](README.zh-CN.md) · [中文快速上手](PlatformIO.zh-CN.md) · [Six examples and wiring](examples/README.md) · [Upstream project](https://github.com/cnlohr/nosdk8266)
+**English** · [简体中文](README.zh-CN.md) · [中文快速上手](PlatformIO.zh-CN.md) · [Internals guide (中文)](docs/README.md) · [Six examples and wiring](examples/README.md) · [Upstream project](https://github.com/cnlohr/nosdk8266)
 
 Write bare-metal C for the ESP8266 or ESP8285 using the chip's ROM and RAM.
 This fork adds PlatformIO support. The runtime has no Wi-Fi stack or Arduino dependency.

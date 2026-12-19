@@ -1,5 +1,132 @@
 # nosdk8266
 
+[中文快速上手](PlatformIO.zh-CN.md) · [Six examples and wiring](examples/README.md) · [Upstream project](https://github.com/cnlohr/nosdk8266)
+
+Write bare-metal C for the ESP8266 or ESP8285 using the chip's ROM and RAM.
+This fork adds PlatformIO support. The runtime has no Wi-Fi stack or Arduino dependency.
+
+## Quick start with PlatformIO (recommended)
+
+**Let PlatformIO install nosdk8266 from GitHub.** You only need two files in your
+application. The first build fetches the platform, so you can skip the manual clone
+and the Makefile instructions below.
+
+### 1. Create your project
+
+Install [Git](https://git-scm.com/downloads) and either
+[PlatformIO IDE for VS Code](https://platformio.org/install/ide?install=vscode)
+or PlatformIO Core 6.x. Create a folder with this layout and open **MyProject**
+in VS Code. Run the commands below in a PlatformIO terminal in that folder.
+
+```text
+MyProject/
+├── platformio.ini
+└── src/
+    └── main.c
+```
+
+### 2. Save `platformio.ini`
+
+```ini
+[env:esp8266]
+platform = https://github.com/z7z9z8/nosdk8266.git
+board = nodemcuv2
+framework = nosdk8266
+
+monitor_speed = 115200
+upload_speed = 115200
+```
+
+This selects a NodeMCU 1.0 (ESP-12E) with 4 MB flash. For a different board,
+change only `board` to `d1_mini` (4 MB), `esp01_1m` (1 MB) or `esp8285` (1 MB).
+The PLL settings assume a **26 MHz crystal**. The environment name `esp8266`
+sets the build directory and can stay the same for all four boards.
+
+### 3. Save `src/main.c`
+
+Call `nosdk8266_init()` before using the UART or GPIO. This example toggles
+GPIO2 every half second and prints the LED state over UART0.
+
+```c
+#include "esp8266_auxrom.h"
+#include "eagle_soc.h"
+#include "nosdk8266.h"
+
+static inline uint32_t cycles(void)
+{
+    uint32_t now;
+    __asm__ volatile ("rsr %0, ccount" : "=a"(now));
+    return now;
+}
+
+int main(void)
+{
+    nosdk8266_init();
+    PIN_FUNC_SELECT(PERIPHS_IO_MUX_GPIO2_U, FUNC_GPIO2);
+    PIN_OUT_SET = _BV(2);
+    PIN_DIR_OUTPUT = _BV(2);
+
+    uint32_t last = cycles();
+    unsigned on = 0;
+    while (1) {
+        if (cycles() - last >= 500000u * MAIN_MHZ) {
+            last += 500000u * MAIN_MHZ;
+            on ^= 1u;
+            if (on) PIN_OUT_CLEAR = _BV(2);
+            else    PIN_OUT_SET = _BV(2);
+            printf("GPIO2 LED=%d\r\n", (int)on);
+        }
+    }
+}
+```
+
+### 4. Build and inspect the image
+
+```sh
+pio run
+pio run -t image_info
+```
+
+The first command builds without a connected board. PlatformIO uses Git to
+fetch this repository and installs the Xtensa LX106 toolchain and esptool.py
+if missing. Later builds reuse the installed packages. Keep your application
+in `src/`. PlatformIO adds the runtime and linker scripts automatically.
+
+Look for `.pio/build/esp8266/firmware.bin` and a valid checksum from
+`image_info`. If Git cannot start, check `git --version` in the same terminal.
+If a tool download times out, check your connection and retry `pio run`.
+
+### 5. Upload and check the serial output
+
+Connect your board with a USB data cable. Run `pio device list` first and
+replace `COM5` below with your port (for example, `/dev/ttyUSB0` on Linux).
+**Upload writes at flash offset `0x0` and replaces the existing firmware.**
+Back it up first if needed.
+
+```sh
+pio device list
+pio run -t upload --upload-port COM5
+pio device monitor -e esp8266 --port COM5
+```
+
+The monitor should alternate between `GPIO2 LED=1` and `GPIO2 LED=0` at
+115200 baud. The example assumes an active-low LED on GPIO2. On boards with
+a different LED pin, check the serial output. Close the monitor before uploading again.
+
+## Working on the framework locally
+
+Clone this repository only if you want to edit the framework or build the
+bundled examples. In the checkout, `pio run` builds the original root `main.c`.
+Use `pio run -e blink` or `pio run -e uart_echo` to build a
+[standalone example](examples/README.md). These example environment names
+belong to the checkout.
+
+If your application and a local `nosdk8266/` checkout are sibling folders,
+replace the GitHub URL in your application's `platformio.ini` with
+`platform = symlink://../nosdk8266` to test local framework changes.
+
+## Upstream project notes
+
 If you don't need wifi on your ESP8266 and want to use it as a microcontroller to use its unbridled power, and spend only a second in your build cycles, this might be the project for you.
 
 There is an awesome little $2 processor called an "ESP8266."  It's the definitive chip that is bringing the internet of things to life. Ever wonder what the ESP8266 can do *without* wifi?  Well, this project is it!  No longer shackled by an SDK that takes up 200 kB of flash, and tons of RAM, you're free to experiment and do so quickly.  Little did we realize how limited the clocks were and just how fast this chip can be once unleashed.
@@ -22,40 +149,13 @@ If you don't need to access FLASH at all after booting, that frees up some of th
 
 Interestingly, you might notice that the way this works is with a 1040 MHz high speed PLL clock and divides from that.  When the clock rate is very high, i.e. 189/378 MHz, the PLL may or may not lock if the processor boots at all.  I found that my clock was wandering around when operating up there.
 
-# Example project
+## More examples
 
-You can see some examples here: https://github.com/cnlohr/nosdk8266_example
+See [cnlohr/nosdk8266_example](https://github.com/cnlohr/nosdk8266_example) for additional projects.
 
-## PlatformIO
+## Alternative build with Make and esputil
 
-Open this directory with PlatformIO Core 6.x and run `pio run`. The default
-environment builds the existing GPIO2 and UART demo for a 4 MB NodeMCU
-with a 26 MHz crystal. Select another environment with `-e d1_mini`,
-`-e esp01_1m` or `-e esp8285`. Inspect the ROM image with
-`pio run -e nodemcuv2 -t image_info`. To replace the firmware on a connected
-board, use `pio run -e nodemcuv2 -t upload`, then `pio device monitor` at 115200.
-
-Try `pio run -e blink`, `-e uart_echo`, `-e button`, `-e pwm_fade`,
-`-e timers` or `-e i2c_scan` for the [six bare-metal examples](examples/README.md).
-Each example also has its own PlatformIO project inside the checkout.
-
-The repository also serves as a local development platform. For a separate
-project next to this checkout, put your application in `src/main.c`, call
-`nosdk8266_init()` at the start of `main()`, and use this `platformio.ini`.
-
-```ini
-[env:bare]
-platform = symlink://../nosdk8266
-board = nodemcuv2
-framework = nosdk8266
-monitor_speed = 115200
-```
-
-The framework is bundled with this platform. Use a separate environment
-for the stock `espressif8266` platform and Arduino. See the
-[Chinese setup and verification guide](PlatformIO.zh-CN.md) for details.
-
-# Prerequisites and Building
+The following instructions apply only to the original Makefile workflow.
 
 You'll need the xtensa compiler and a copy of esputil
 
@@ -80,7 +180,7 @@ I strongly recommend using a Linux system.  Follow the information on Espressif 
 NOTE: On some linux systems, brltty may take over unnamed serial ports and make your day awful.  Uninstall it. `apt purge brltty pop-desktop`
 
 
-## Altering the Makefile
+### Altering the Makefile
 
 The makefile has some defaults, however, you will likely need to modify the ESP_OPEN_SDK parameter to compile on your system, so they point to your esp open sdk.
 
